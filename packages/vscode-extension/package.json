@@ -1,0 +1,90 @@
+{
+  "name": "news-digest",
+  "displayName": "News Digest",
+  "description": "Project-scoped news from your local News Digest Vault",
+  "version": "0.1.0",
+  "publisher": "news-digest",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onView:newsDigest.notes",
+    "onCommand:newsDigest.pull",
+    "onCommand:newsDigest.bindInbox",
+    "onCommand:newsDigest.setToken"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "newsDigest",
+          "title": "News Digest",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "newsDigest": [
+        {
+          "id": "newsDigest.notes",
+          "name": "Inbox"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "newsDigest.pull",
+        "title": "News Digest: Pull"
+      },
+      {
+        "command": "newsDigest.markRead",
+        "title": "News Digest: Mark Read"
+      },
+      {
+        "command": "newsDigest.openNote",
+        "title": "News Digest: Open Note"
+      },
+      {
+        "command": "newsDigest.bindInbox",
+        "title": "News Digest: Bind Inbox to Workspace"
+      },
+      {
+        "command": "newsDigest.setToken",
+        "title": "News Digest: Set Vault Token"
+      },
+      {
+        "command": "newsDigest.refresh",
+        "title": "News Digest: Refresh Tree"
+      }
+    ],
+    "configuration": {
+      "title": "News Digest",
+      "properties": {
+        "newsDigest.vaultUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8787",
+          "scope": "window",
+          "description": "User Vault base URL (loopback)."
+        },
+        "newsDigest.inboxId": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "Inbox id bound to this workspace."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"no tests\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.2"
+  }
+}

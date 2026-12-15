@@ -1,0 +1,106 @@
+:root {
+  color-scheme: light;
+
+  /* Surfaces — warm-cool neutrals, desk paper */
+  --bg: #f3f1ed;
+  --surface: #ffffff;
+  --surface-alt: #e8e4de;
+  --border: #cdc7be;
+  --rail: #ebe7e1;
+
+  /* Text — tuned for ≥4.5:1 on bg/surface */
+  --text-primary: #14141f;
+  --text-secondary: #4a4850;
+  --text-muted: #6a6870;
+
+  /* Brand — navy primary, wine accent */
+  --primary: #1a3558;
+  --primary-hover: #132843;
+  --primary-subtle: #e4ecf4;
+  --on-primary: #f3f1ed;
+  --accent: #5c2a3e;
+  --accent-hover: #4a2132;
+  --accent-subtle: #f0e4e9;
+
+  /* Semantic */
+  --success: #2a6549;
+  --success-subtle: #e2efe8;
+  --warning: #7a5214;
+  --warning-subtle: #f4ebdd;
+  --error: #8a2c2c;
+  --error-subtle: #f3e3e3;
+  --info: #27466a;
+  --info-subtle: #e2eaf3;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-1_5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Type scale (~1.15 step) */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 14px;
+  --text-xl: 16px;
+  --text-2xl: 20px;
+  --leading-tight: 1.25;
+  --leading: 1.45;
+  --leading-prose: 1.55;
+
+  /* Chrome sizes */
+  --header-h: 52px;
+  --toolbar-h: 44px;
+  --control-h: 34px;
+  --control-pad-y: 7px;
+  --control-pad-x: 12px;
+
+  /* Chrome */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgba(20, 20, 31, 0.06), 0 4px 12px rgba(20, 20, 31, 0.04);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+  --font: "Source Sans 3", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-prose: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "Source Code Pro", ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+  --ease: 160ms ease-out;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0c0f14;
+  --surface: #151a24;
+  --surface-alt: #1e2533;
+  --border: #2c3445;
+  --rail: #12171f;
+
+  --text-primary: #e8e6e1;
+  --text-secondary: #a3a1a8;
+  --text-muted: #7a7880;
+
+  --primary: #6b9bc4;
+  --primary-hover: #8bb0d0;
+  --primary-subtle: #1a2838;
+  --on-primary: #0c0f14;
+  --accent: #c4849a;
+  --accent-hover: #d49aae;
+  --accent-subtle: #2a1820;
+
+  --success: #5ba88a;
+  --success-subtle: #162820;
+  --warning: #c49a4a;
+  --warning-subtle: #2a2214;
+  --error: #c45b5b;
+  --error-subtle: #2a1616;
+  --info: #6b9bc4;
+  --info-subtle: #162030;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+}

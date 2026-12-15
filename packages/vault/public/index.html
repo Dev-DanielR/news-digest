@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>News Digest Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/colors.css" />
+  <link rel="stylesheet" href="/vault.css" />
+</head>
+<body>
+  <header class="app-header">
+    <button
+      type="button"
+      id="menuBtn"
+      class="ghost icon-btn"
+      title="Settings"
+      aria-label="Open settings"
+      aria-controls="settingsDrawer"
+      aria-expanded="false"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <nav class="crumb-nav" id="crumbNav" aria-label="Location">
+      <ol class="crumbs" id="crumbList"></ol>
+    </nav>
+  </header>
+
+  <!-- —— Main reading —— -->
+  <div id="viewMain" class="view view-main">
+    <main class="desk" id="desk">
+      <section id="pane-stories" class="pane active-pane" data-pane="stories" aria-label="Stories">
+        <div class="pane-toolbar" role="toolbar" aria-label="Story filters">
+          <label class="check"><input type="checkbox" id="unreadOnly" /> Unread</label>
+          <span class="grow"></span>
+          <button id="refreshStories" class="ghost icon-btn" type="button" title="Pull from Central and refresh" aria-label="Pull from Central and refresh">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v5h-5M6 21v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="pane-body">
+          <div id="storyList"></div>
+        </div>
+      </section>
+
+      <section id="pane-timeline" class="pane" data-pane="timeline" aria-label="Note timeline">
+        <div class="pane-toolbar" role="toolbar" aria-label="Timeline filters">
+          <label class="check"><input type="checkbox" id="hideRetracted" /> Hide retracted</label>
+          <label class="check"><input type="checkbox" id="catchupOnly" /> Catch-up</label>
+          <span class="grow"></span>
+          <button id="markStoryRead" class="ghost icon-btn" type="button" hidden title="Mark story read" aria-label="Mark story read">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="pane-body">
+          <div id="timelineList"></div>
+        </div>
+      </section>
+
+      <section id="pane-note" class="pane" data-pane="note" aria-label="Note">
+        <div class="pane-toolbar" role="toolbar" aria-label="Note actions">
+          <span class="grow"></span>
+          <div id="noteActions" class="toolbar-actions"></div>
+        </div>
+        <div class="pane-body">
+          <div id="detailView"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- —— Inbox management —— -->
+  <div id="viewInboxes" class="view view-inboxes" hidden>
+    <main class="page-body" aria-label="Inbox management">
+      <section class="card mgmt-shell" aria-label="Inboxes">
+        <div class="mgmt-top" id="inboxMgmtTop">
+          <div class="mgmt-search">
+            <button id="inboxSearchToggle" type="button" class="ghost icon-btn mgmt-search-toggle" title="Search" aria-label="Search" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <label class="search-field" id="inboxSearchField">
+              <span class="visually-hidden">Search inboxes</span>
+              <svg class="search-field-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input id="inboxSearch" type="search" placeholder="Search name or tags…" autocomplete="off" />
+            </label>
+          </div>
+          <div class="mgmt-actions">
+            <button id="inboxCreateBtn" type="button" class="ghost icon-btn" title="Create inbox" aria-label="Create inbox">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <div class="mgmt-toolbar" id="inboxToolbar" role="toolbar" aria-label="Inbox selection">
+              <button id="inboxMultiBtn" type="button" class="ghost icon-btn" title="Multiselect" aria-label="Multiselect" aria-pressed="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4M2 12l3 3 3-3M2 19l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="inboxSelectAllBtn" type="button" class="ghost icon-btn mgmt-multi-only" title="Select all" aria-label="Select all" hidden disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 16l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="inboxDeleteBtn" type="button" class="ghost icon-btn danger mgmt-multi-only" title="Delete selected" aria-label="Delete selected" hidden disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="inboxForm" class="mgmt-form stack" hidden>
+          <p id="inboxFormTitle" class="section-label" style="margin-top:0">New inbox</p>
+          <label class="icon-field">
+            <span class="visually-hidden">Inbox name</span>
+            <svg class="icon-field-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8l2.2-3.2A2 2 0 0 1 7.8 4h8.4a2 2 0 0 1 1.6.8L20 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 8h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9 13h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input id="inboxName" type="text" placeholder="Name" autocomplete="off" />
+          </label>
+          <div id="inboxTagbox" class="tagbox is-open">
+            <button type="button" class="tagbox-toggle" aria-expanded="true" aria-controls="inboxTagboxPanel">
+              <svg class="tagbox-chevron icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="tagbox-title">Tags</span>
+              <span class="tagbox-summary muted" data-tagbox-summary>None selected</span>
+            </button>
+            <div id="inboxTagboxPanel" class="tagbox-panel" role="region" aria-label="Tag picker">
+              <label class="search-field tagbox-search">
+                <span class="visually-hidden">Filter tags</span>
+                <svg class="search-field-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input id="inboxTagFilter" type="search" placeholder="Filter tags…" autocomplete="off" />
+              </label>
+              <div class="pill-set tagbox-pills" role="group" aria-label="Tags for inbox"></div>
+            </div>
+          </div>
+          <div class="row mgmt-form-actions">
+            <button id="inboxFormCancel" class="ghost icon-btn" type="button" title="Cancel" aria-label="Cancel">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button id="inboxFormSubmit" class="primary icon-btn" type="button" title="Create inbox" aria-label="Create inbox">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="inboxList" class="mgmt-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- —— Token management —— -->
+  <div id="viewTokens" class="view view-tokens" hidden>
+    <main class="page-body" aria-label="Token management">
+      <section class="card" aria-labelledby="sec-session-token">
+        <h2 id="sec-session-token" class="card-heading">Session token</h2>
+        <div id="setupBanner" class="banner warn" hidden></div>
+        <div class="stack">
+          <label class="icon-field">
+            <span class="visually-hidden">Vault session token</span>
+            <svg class="icon-field-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 1-2.8 2.8L3 21l-1-4 5.6-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input id="token" type="password" placeholder="ndv_…" autocomplete="off" />
+          </label>
+          <div id="sessionSecret" class="mono-box muted" hidden></div>
+          <div class="row">
+            <button id="saveToken" type="button" class="icon-label" title="Save token">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Save
+            </button>
+            <button id="bootstrapBtn" type="button" class="icon-label" title="Bootstrap first token">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 1-2.8 2.8L3 21l-1-4 5.6-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Bootstrap
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="card mgmt-shell" aria-label="Tokens">
+        <div class="mgmt-top" id="tokenMgmtTop">
+          <div class="mgmt-search">
+            <button id="tokenSearchToggle" type="button" class="ghost icon-btn mgmt-search-toggle" title="Search" aria-label="Search" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <label class="search-field" id="tokenSearchField">
+              <span class="visually-hidden">Search tokens</span>
+              <svg class="search-field-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input id="tokenSearch" type="search" placeholder="Search name or prefix…" autocomplete="off" />
+            </label>
+          </div>
+          <div class="mgmt-actions">
+            <button id="tokenCreateBtn" type="button" class="ghost icon-btn" title="Mint token" aria-label="Mint token">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <div class="mgmt-toolbar" id="tokenToolbar" role="toolbar" aria-label="Token selection">
+              <button id="tokenMultiBtn" type="button" class="ghost icon-btn" title="Multiselect" aria-label="Multiselect" aria-pressed="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4M2 12l3 3 3-3M2 19l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="tokenSelectAllBtn" type="button" class="ghost icon-btn mgmt-multi-only" title="Select all" aria-label="Select all" hidden disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 16l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="tokenDeleteBtn" type="button" class="ghost icon-btn danger mgmt-multi-only" title="Revoke selected" aria-label="Revoke selected" hidden disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="tokenForm" class="mgmt-form stack" hidden>
+          <p class="section-label" style="margin-top:0">Mint token</p>
+          <label class="icon-field">
+            <span class="visually-hidden">Token name</span>
+            <svg class="icon-field-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 1-2.8 2.8L3 21l-1-4 5.6-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input id="tokenName" type="text" placeholder="Name (e.g. web)" autocomplete="off" />
+          </label>
+          <div id="minted" class="mono-box muted" hidden></div>
+          <div class="row mgmt-form-actions">
+            <button id="tokenFormCancel" type="button" class="ghost icon-btn" title="Cancel" aria-label="Cancel">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button id="mintToken" type="button" class="primary icon-btn" title="Mint token" aria-label="Mint token">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="tokenList" class="mgmt-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- —— Settings drawer —— -->
+  <div id="settingsDrawer" class="drawer" hidden>
+    <div class="drawer-backdrop" id="settingsBackdrop" tabindex="-1"></div>
+    <aside
+      class="drawer-panel"
+      id="settingsPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settingsTitle"
+    >
+      <header class="drawer-header">
+        <h1 id="settingsTitle" class="drawer-title">Settings</h1>
+        <button
+          type="button"
+          id="closeSettings"
+          class="ghost icon-btn"
+          title="Close settings"
+          aria-label="Close settings"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+      <div class="drawer-body">
+        <section class="card" aria-labelledby="sec-appearance">
+          <h2 id="sec-appearance" class="card-heading">Appearance</h2>
+          <div class="theme-switch" role="group" aria-label="Color theme">
+            <button type="button" id="themeLight" class="theme-opt" data-theme-set="light" aria-pressed="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Light
+            </button>
+            <button type="button" id="themeDark" class="theme-opt" data-theme-set="dark" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              Dark
+            </button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="sec-connection">
+          <h2 id="sec-connection" class="card-heading">Connection</h2>
+          <dl id="syncDetail" class="kv-list">
+            <div><dt>Status</dt><dd id="syncDetailStatus">—</dd></div>
+            <div><dt>Central</dt><dd id="syncDetailCentral">—</dd></div>
+            <div><dt>Last pull</dt><dd id="syncDetailLastPull">—</dd></div>
+            <div id="syncDetailErrorRow" hidden><dt>Last error</dt><dd id="syncDetailError">—</dd></div>
+          </dl>
+          <p class="muted">
+            <a href="#/tokens">Manage tokens</a>
+          </p>
+        </section>
+
+        <section class="card" aria-labelledby="sec-inboxes">
+          <h2 id="sec-inboxes" class="card-heading">Inboxes</h2>
+          <label class="field-wrap stack-gap">
+            <span class="field-label">Reading inbox</span>
+            <select id="inboxSelect" aria-label="Reading inbox">
+              <option value="">Select inbox…</option>
+            </select>
+          </label>
+          <p class="muted">
+            <a href="#/inboxes">Manage inboxes</a>
+          </p>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/vault.js"></script>
+</body>
+</html>
